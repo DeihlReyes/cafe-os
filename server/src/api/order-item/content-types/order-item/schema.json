@@ -1,0 +1,41 @@
+{
+  "kind": "collectionType",
+  "collectionName": "order_items",
+  "info": {
+    "singularName": "order-item",
+    "pluralName": "order-items",
+    "displayName": "OrderItem"
+  },
+  "options": {
+    "draftAndPublish": false
+  },
+  "attributes": {
+    "order": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::order.order",
+      "inversedBy": "order_items"
+    },
+    "menu_item": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::menu-item.menu-item"
+    },
+    "quantity": {
+      "type": "integer",
+      "required": true,
+      "min": 1
+    },
+    "add_ons": {
+      "type": "relation",
+      "relation": "manyToMany",
+      "target": "api::add-on.add-on"
+    },
+    "item_status": {
+      "type": "enumeration",
+      "enum": ["pending", "preparing", "done"],
+      "default": "pending",
+      "required": true
+    }
+  }
+}

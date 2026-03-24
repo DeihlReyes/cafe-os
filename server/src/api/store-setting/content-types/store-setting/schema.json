@@ -1,0 +1,29 @@
+{
+  "kind": "singleType",
+  "collectionName": "store_settings",
+  "info": {
+    "singularName": "store-setting",
+    "pluralName": "store-settings",
+    "displayName": "Store Setting"
+  },
+  "options": {
+    "draftAndPublish": false
+  },
+  "attributes": {
+    "store_name": {
+      "type": "string",
+      "required": true,
+      "default": "CaféOS"
+    },
+    "address": {
+      "type": "text"
+    },
+    "tin": {
+      "type": "string"
+    },
+    "receipt_footer": {
+      "type": "text",
+      "default": "Thank you for dining with us!"
+    }
+  }
+}

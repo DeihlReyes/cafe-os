@@ -1,0 +1,45 @@
+{
+  "kind": "collectionType",
+  "collectionName": "receipts",
+  "info": {
+    "singularName": "receipt",
+    "pluralName": "receipts",
+    "displayName": "Receipt"
+  },
+  "options": {
+    "draftAndPublish": false
+  },
+  "attributes": {
+    "order": {
+      "type": "relation",
+      "relation": "oneToOne",
+      "target": "api::order.order",
+      "inversedBy": "receipt"
+    },
+    "subtotal": {
+      "type": "decimal",
+      "required": true
+    },
+    "discount_applied": {
+      "type": "decimal",
+      "default": 0
+    },
+    "tax": {
+      "type": "decimal",
+      "required": true
+    },
+    "total": {
+      "type": "decimal",
+      "required": true
+    },
+    "payment_method": {
+      "type": "enumeration",
+      "enum": ["cash", "gcash", "card"],
+      "required": true
+    },
+    "issued_at": {
+      "type": "datetime",
+      "required": true
+    }
+  }
+}

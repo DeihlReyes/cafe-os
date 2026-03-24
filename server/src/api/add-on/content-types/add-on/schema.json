@@ -1,0 +1,28 @@
+{
+  "kind": "collectionType",
+  "collectionName": "add_ons",
+  "info": {
+    "singularName": "add-on",
+    "pluralName": "add-ons",
+    "displayName": "AddOn"
+  },
+  "options": {
+    "draftAndPublish": false
+  },
+  "attributes": {
+    "name": {
+      "type": "string",
+      "required": true
+    },
+    "price": {
+      "type": "decimal",
+      "required": true
+    },
+    "menu_items": {
+      "type": "relation",
+      "relation": "manyToMany",
+      "target": "api::menu-item.menu-item",
+      "mappedBy": "add_ons"
+    }
+  }
+}
