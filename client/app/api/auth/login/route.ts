@@ -49,17 +49,19 @@ export async function POST(request: NextRequest) {
   console.log('[login] resolved role:', roleName);
 
   const response = NextResponse.json({ role: roleName, username: user.username });
+  const secure = process.env.NODE_ENV === 'production';
   response.cookies.set(COOKIE_NAME, jwt, {
     httpOnly: true,
     sameSite: 'strict',
     path: '/',
-    // secure: true — enable in production
+    secure,
   });
   // Role stored separately so proxy.ts can read it without a network call
   response.cookies.set('cafe-role', roleName, {
     httpOnly: true,
     sameSite: 'strict',
     path: '/',
+    secure,
   });
 
   return response;

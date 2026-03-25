@@ -5,9 +5,9 @@
  * Uses the ADMIN credentials below — change if needed.
  */
 
-const BASE = 'http://localhost:1337';
-const ADMIN_EMAIL = 'reyes.deihlarron@gmail.com';
-const ADMIN_PASSWORD = 'Deihldaluz13';
+const BASE = process.env.STRAPI_URL ?? 'http://localhost:1337';
+const ADMIN_EMAIL = process.env.STRAPI_EMAIL ?? process.env.ADMIN_EMAIL ?? 'reyes.deihlarron@gmail.com';
+const ADMIN_PASSWORD = process.env.STRAPI_PASSWORD ?? process.env.ADMIN_PASSWORD ?? 'Deihldaluz13';
 
 // ─── helpers ────────────────────────────────────────────────────────────────
 
