@@ -1,5 +1,6 @@
 import { requireAuth } from '@/lib/auth';
 import { strapiGet } from '@/lib/strapi';
+import AdminNav from '@/components/AdminNav';
 import MenuEditor from '@/components/menu/MenuEditor';
 
 type StrapiCategory = { id: number; name: string; sort_order: number };
@@ -15,7 +16,7 @@ type StrapiMenuItem = {
 };
 
 export default async function MenuPage() {
-  const { token } = await requireAuth(['Manager', 'Owner']);
+  const { token, user } = await requireAuth(['Manager', 'Owner']);
 
   const [categoriesRes, itemsRes, addOnsRes] = await Promise.all([
     strapiGet<StrapiCategory[]>('/api/categories?sort=sort_order:asc&pagination[limit]=100', token),
@@ -27,10 +28,13 @@ export default async function MenuPage() {
   ]);
 
   return (
-    <MenuEditor
-      initialCategories={(categoriesRes.data as unknown as StrapiCategory[]) ?? []}
-      initialItems={(itemsRes.data as unknown as StrapiMenuItem[]) ?? []}
-      initialAddOns={(addOnsRes.data as unknown as StrapiAddOn[]) ?? []}
-    />
+    <div className="min-h-screen bg-zinc-950 text-white">
+      <AdminNav role={user.role.name} username={user.username} />
+      <MenuEditor
+        initialCategories={(categoriesRes.data as unknown as StrapiCategory[]) ?? []}
+        initialItems={(itemsRes.data as unknown as StrapiMenuItem[]) ?? []}
+        initialAddOns={(addOnsRes.data as unknown as StrapiAddOn[]) ?? []}
+      />
+    </div>
   );
 }

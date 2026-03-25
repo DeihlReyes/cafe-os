@@ -57,7 +57,7 @@ export default function BillOutButton({ orderId, subtotal }: Props) {
         }),
       });
       if (!res.ok) throw new Error('Failed to bill out');
-      router.refresh();
+      router.push('/tables');
     } catch {
       alert('Failed to generate receipt. Please try again.');
     } finally {

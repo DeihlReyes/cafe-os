@@ -73,7 +73,7 @@ export async function POST(
     body: JSON.stringify({ data: { status: 'billed' } }),
   });
 
-  // Reset table status to available
+  // Reset table to available
   const tableId = order?.table?.documentId ?? order?.table?.id;
   if (tableId) {
     await fetch(`${STRAPI_URL}/api/tables/${tableId}`, {

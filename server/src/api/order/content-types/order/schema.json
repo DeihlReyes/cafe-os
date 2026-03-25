@@ -23,7 +23,7 @@
     },
     "status": {
       "type": "enumeration",
-      "enum": ["pending", "preparing", "ready", "billed", "cancelled"],
+      "enum": ["pending", "preparing", "ready", "served", "billed", "cancelled"],
       "default": "pending",
       "required": true
     },

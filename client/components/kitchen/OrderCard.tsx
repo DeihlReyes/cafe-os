@@ -12,6 +12,7 @@ type OrderItem = {
 type Order = {
   id: number;
   order_number: string;
+  status: string;
   notes: string | null;
   createdAt: string;
   table: { table_number: number; label: string } | null;
@@ -21,6 +22,7 @@ type Order = {
 type Props = {
   order: Order;
   onItemStatusChange: (orderItemId: string, newStatus: 'preparing' | 'done') => void;
+  onMarkServed?: () => void;
 };
 
 const ITEM_STATUS_NEXT: Record<'pending' | 'preparing', 'preparing' | 'done'> = {
@@ -40,12 +42,21 @@ const ITEM_STATUS_STYLE: Record<OrderItem['item_status'], string> = {
   done: 'bg-emerald-600 text-white cursor-default',
 };
 
-export default function OrderCard({ order, onItemStatusChange }: Props) {
-  const allDone = order.order_items.every((i) => i.item_status === 'done');
+export default function OrderCard({ order, onItemStatusChange, onMarkServed }: Props) {
+  const allDone = order.status === 'ready' || order.order_items.every((i) => i.item_status === 'done');
+  const isServed = order.status === 'served';
   const elapsed = Math.floor((Date.now() - new Date(order.createdAt).getTime()) / 60000);
 
+  console.log('[OrderCard]', order.order_number, {
+    status: order.status,
+    isServed,
+    allDone,
+    itemStatuses: order.order_items.map((i) => ({ id: i.id, item_status: i.item_status })),
+    showMarkServed: !isServed && allDone,
+  });
+
   return (
-    <div className={`rounded-xl border-2 p-4 ${allDone ? 'border-emerald-600 bg-emerald-950/30' : 'border-zinc-700 bg-zinc-900'}`}>
+    <div className={`rounded-xl border-2 p-4 ${isServed ? 'border-blue-600 bg-blue-950/30' : allDone ? 'border-emerald-600 bg-emerald-950/30' : 'border-zinc-700 bg-zinc-900'}`}>
       <div className="flex items-start justify-between gap-2 mb-3">
         <div>
           <p className="text-lg font-bold text-white">{order.order_number}</p>
@@ -53,11 +64,26 @@ export default function OrderCard({ order, onItemStatusChange }: Props) {
             {order.table ? order.table.label : 'Takeout'} · {elapsed}m ago
           </p>
         </div>
-        {allDone && (
-          <span className="rounded-full bg-emerald-500 px-3 py-0.5 text-xs font-bold text-black uppercase tracking-wide">
-            Ready
-          </span>
-        )}
+        <div className="flex flex-col items-end gap-1.5">
+          {isServed && (
+            <span className="rounded-full bg-blue-500 px-3 py-0.5 text-xs font-bold text-white uppercase tracking-wide">
+              Served
+            </span>
+          )}
+          {!isServed && allDone && (
+            <span className="rounded-full bg-emerald-500 px-3 py-0.5 text-xs font-bold text-black uppercase tracking-wide">
+              Ready
+            </span>
+          )}
+          {!isServed && allDone && onMarkServed && (
+            <button
+              onClick={onMarkServed}
+              className="rounded-lg bg-blue-600 px-3 py-1 text-xs font-semibold text-white hover:bg-blue-500"
+            >
+              Mark Served
+            </button>
+          )}
+        </div>
       </div>
 
       {order.notes && (

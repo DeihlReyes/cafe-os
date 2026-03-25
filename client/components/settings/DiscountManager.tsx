@@ -13,7 +13,8 @@ type Discount = {
 
 type Props = { initial: Discount[] };
 
-const EMPTY_FORM = { name: '', type: 'percentage' as const, value: '', is_active: true, applies_to: '' };
+const EMPTY_FORM: { name: string; type: 'percentage' | 'fixed'; value: string; is_active: boolean; applies_to: string } =
+  { name: '', type: 'percentage', value: '', is_active: true, applies_to: '' };
 
 export default function DiscountManager({ initial }: Props) {
   const [discounts, setDiscounts] = useState(initial);

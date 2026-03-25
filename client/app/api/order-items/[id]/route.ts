@@ -11,7 +11,7 @@ export async function PATCH(
   if (!token) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 
   const { id } = await ctx.params;
-  const { item_status } = await request.json() as { item_status: string };
+  const { item_status, orderId } = await request.json() as { item_status: string; orderId?: string };
 
   // Update order item status
   const itemRes = await fetch(`${STRAPI_URL}/api/order-items/${id}`, {
@@ -27,31 +27,22 @@ export async function PATCH(
     return NextResponse.json({ error: 'Failed to update item' }, { status: 500 });
   }
 
-  // If item is now done, check if all items on the order are done
-  if (item_status === 'done') {
-    const updatedItem = await itemRes.json();
-    const orderRef = updatedItem?.data?.order;
-    const orderId = orderRef?.documentId ?? orderRef?.id ?? orderRef;
+  // If item is done and we know the order, check if all items are done → mark order ready
+  if (item_status === 'done' && orderId) {
+    const allItemsRes = await fetch(
+      `${STRAPI_URL}/api/order-items?filters[order][documentId][$eq]=${orderId}&pagination[limit]=100`,
+      { headers: { Authorization: `Bearer ${token}` } }
+    );
+    const allItems = await allItemsRes.json();
+    const items: { item_status: string }[] = allItems?.data ?? [];
 
-    if (orderId) {
-      const allItemsRes = await fetch(
-        `${STRAPI_URL}/api/order-items?filters[order][documentId][$eq]=${orderId}&pagination[limit]=100`,
-        { headers: { Authorization: `Bearer ${token}` } }
-      );
-      const allItems = await allItemsRes.json();
-      const items: { item_status: string }[] = allItems?.data ?? [];
-
-      const allDone = items.length > 0 && items.every((i) => i.item_status === 'done');
-      if (allDone) {
-        await fetch(`${STRAPI_URL}/api/orders/${orderId}`, {
-          method: 'PUT',
-          headers: {
-            'Content-Type': 'application/json',
-            Authorization: `Bearer ${token}`,
-          },
-          body: JSON.stringify({ data: { status: 'ready' } }),
-        });
-      }
+    const allDone = items.length > 0 && items.every((i) => i.item_status === 'done');
+    if (allDone) {
+      await fetch(`${STRAPI_URL}/api/orders/${orderId}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ data: { status: 'ready' } }),
+      });
     }
   }
 

@@ -13,6 +13,7 @@ export async function GET() {
     'filters[$or][0][status]=pending&' +
     'filters[$or][1][status]=preparing&' +
     'filters[$or][2][status]=ready&' +
+    'filters[$or][3][status]=served&' +
     'populate[order_items][populate][menu_item]=true&' +
     'populate[order_items][populate][add_ons]=true&' +
     'populate[table]=true&' +
@@ -55,6 +56,7 @@ type StrapiOrderItem = {
     id: order.id,
     documentId: order.documentId,
     order_number: order.order_number,
+    status: order.status,
     notes: order.notes,
     createdAt: order.createdAt,
     table: order.table

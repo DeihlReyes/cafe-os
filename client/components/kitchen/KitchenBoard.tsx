@@ -14,7 +14,9 @@ type OrderItem = {
 };
 type Order = {
   id: number;
+  documentId: string;
   order_number: string;
+  status: string;
   notes: string | null;
   createdAt: string;
   table: { table_number: number; label: string } | null;
@@ -32,6 +34,7 @@ export default function KitchenBoard() {
       const res = await fetch('/api/kitchen/orders');
       if (!res.ok) return;
       const data = await res.json();
+      console.log('[KitchenBoard] fetched orders:', JSON.stringify(data.orders ?? []));
       setOrders(data.orders ?? []);
       setLastUpdated(new Date());
     } catch {
@@ -45,13 +48,26 @@ export default function KitchenBoard() {
     return () => clearInterval(id);
   }, [fetchOrders]);
 
-  async function handleItemStatusChange(orderItemId: string, newStatus: 'preparing' | 'done') {
+  async function handleMarkServed(orderId: string) {
+    setOrders((prev) => prev.map((o) => o.documentId === orderId ? { ...o, status: 'served' } : o));
+    try {
+      await fetch(`/api/orders/${orderId}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ status: 'served' }),
+      });
+    } catch {
+      fetchOrders();
+    }
+  }
+
+  async function handleItemStatusChange(orderItemId: string, newStatus: 'preparing' | 'done', orderId: string) {
     // Optimistic update
     setOrders((prev) =>
       prev.map((order) => ({
         ...order,
         order_items: order.order_items.map((item) =>
-          (item.documentId ?? item.id) === orderItemId ? { ...item, item_status: newStatus } : item
+          (item.documentId ?? String(item.id)) === orderItemId ? { ...item, item_status: newStatus } : item
         ),
       }))
     );
@@ -60,10 +76,9 @@ export default function KitchenBoard() {
       await fetch(`/api/order-items/${orderItemId}`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ item_status: newStatus }),
+        body: JSON.stringify({ item_status: newStatus, orderId }),
       });
     } catch {
-      // Re-fetch on error to sync state
       fetchOrders();
     }
   }
@@ -95,7 +110,10 @@ export default function KitchenBoard() {
               <OrderCard
                 key={order.id}
                 order={order}
-                onItemStatusChange={handleItemStatusChange}
+                onItemStatusChange={(itemId, newStatus) =>
+                  handleItemStatusChange(itemId, newStatus, order.documentId)
+                }
+                onMarkServed={() => handleMarkServed(order.documentId)}
               />
             ))}
           </div>

@@ -29,17 +29,22 @@ export async function getCurrentUser(token: string): Promise<StrapiUser> {
 }
 
 export async function requireAuth(allowedRoles: UserRole[]): Promise<{ user: StrapiUser; token: string }> {
-  const token = await getSessionToken();
+  const cookieStore = await cookies();
+  const token = cookieStore.get(COOKIE_NAME)?.value;
   if (!token) redirect('/');
 
+  // Role is stored in a separate cookie at login — avoids an extra Strapi round-trip
+  // and works around Strapi 5 not returning the role relation on /api/users/me
+  const roleName = (cookieStore.get('cafe-role')?.value ?? '') as UserRole;
+  if (!allowedRoles.includes(roleName)) redirect('/');
+
+  // Still fetch user identity for downstream use (username, id, etc.)
   let user: StrapiUser;
   try {
     user = await getCurrentUser(token);
+    // Patch role onto the user object since Strapi 5 doesn't return it
+    if (!user.role) user = { ...user, role: { id: 0, name: roleName, type: roleName.toLowerCase() } };
   } catch {
-    redirect('/');
-  }
-
-  if (!allowedRoles.includes(user.role?.name)) {
     redirect('/');
   }
 

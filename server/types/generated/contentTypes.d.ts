@@ -679,7 +679,7 @@ export interface ApiOrderOrder extends Struct.CollectionTypeSchema {
     publishedAt: Schema.Attribute.DateTime;
     receipt: Schema.Attribute.Relation<'oneToOne', 'api::receipt.receipt'>;
     status: Schema.Attribute.Enumeration<
-      ['pending', 'preparing', 'ready', 'billed', 'cancelled']
+      ['pending', 'preparing', 'ready', 'served', 'billed', 'cancelled']
     > &
       Schema.Attribute.Required &
       Schema.Attribute.DefaultTo<'pending'>;

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useOnlineStatus } from "@/hooks/useOnlineStatus";
 import CategoryTabs from "./CategoryTabs";
@@ -43,14 +43,25 @@ type Props = {
   tableId: string;
   tableLabel: string;
   categories: Category[];
+  activeOrderId?: string | null;
 };
 
 type PendingItem = {
   menuItem: MenuItem;
 } | null;
 
-export default function POSLayout({ tableId, tableLabel, categories }: Props) {
+export default function POSLayout({
+  tableId,
+  tableLabel,
+  categories,
+  activeOrderId,
+}: Props) {
   const router = useRouter();
+  // Defer Bill Out button to client-only render to prevent SSR/hydration mismatch
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => {
+    setMounted(true);
+  }, []);
   const [activeCategoryId, setActiveCategoryId] = useState<number | null>(
     categories[0]?.id ?? null,
   );
@@ -113,7 +124,7 @@ export default function POSLayout({ tableId, tableLabel, categories }: Props) {
         body: JSON.stringify({ tableId, notes, items: orderItems }),
       });
       if (!res.ok) throw new Error("Failed to submit order");
-      router.push('/tables');
+      router.push("/tables");
     } catch (err) {
       console.error(err);
       alert("Failed to send order to kitchen. Please try again.");
@@ -146,12 +157,22 @@ export default function POSLayout({ tableId, tableLabel, categories }: Props) {
             <h1 className="text-lg font-semibold">POS</h1>
             <p className="text-xs text-zinc-400">{tableLabel}</p>
           </div>
-          <button
-            onClick={() => router.push("/tables")}
-            className="rounded-lg border border-zinc-700 px-3 py-2 text-sm text-zinc-300 hover:bg-zinc-800"
-          >
-            Change Table
-          </button>
+          <div className="flex items-center gap-2">
+            {mounted && activeOrderId && (
+              <button
+                onClick={() => router.push(`/orders/${activeOrderId}/receipt`)}
+                className="rounded-lg bg-emerald-600 px-3 py-2 text-sm font-medium text-white hover:bg-emerald-500"
+              >
+                Bill Out
+              </button>
+            )}
+            <button
+              onClick={() => router.push("/tables")}
+              className="rounded-lg border border-zinc-700 px-3 py-2 text-sm text-zinc-300 hover:bg-zinc-800"
+            >
+              Change Table
+            </button>
+          </div>
         </header>
 
         <div className="px-4 pt-3">
